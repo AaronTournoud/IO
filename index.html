@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Investigación Operativa — árbol de la materia</title>
-<meta name="claude:search" content="Mapa conceptual interactivo de la materia Investigación Operativa: un panel grande con forma de grafo donde cada unidad tiene su propio color y sus subtemas lo heredan. Se arrastra y se hace zoom, se despliegan las ramas y, al hacer clic en una tarjeta, se abre la hoja A4 real del apunte con sus ecuaciones y figuras. Funciona como un mind map o fichero de estudio.">
+<meta name="claude:search" content="Mapa conceptual interactivo de la materia Investigación Operativa: un panel grande con forma de grafo donde cada unidad tiene su propio color y sus subtemas lo heredan; la unidad de redes incluye hojas de complemento marcadas con borde punteado. Se arrastra y se hace zoom, se despliegan las ramas y, al hacer clic en una tarjeta, se abre la hoja A4 real del apunte con sus ecuaciones y figuras. Funciona como un mind map o fichero de estudio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -37,6 +37,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nd.root{width:280px;height:120px;background:var(--ink);border-color:var(--ink);color:var(--bg);text-align:center;cursor:default;place-content:center}
 .nd.root b{font:700 26px/1.05 Outfit,sans-serif;-webkit-line-clamp:3}
 .nd.root .nn{justify-content:center;color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.nd.cx{border-style:dashed;background:color-mix(in srgb,var(--h) 6%,var(--card))}
+.nd .nn em{font:600 10px/1 Inter,sans-serif;font-style:normal;background:var(--h);color:#fff;border-radius:4px;padding:2px 5px;margin-right:auto;margin-left:6px}
 .tg{position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;border:2px solid var(--h);background:var(--card);color:color-mix(in srgb,var(--h) 85%,var(--ink));font:700 12px/1 Outfit,sans-serif;display:grid;place-items:center;padding:0;z-index:2}
 .nd.L:has(.tg){padding-left:24px}.nd.R:has(.tg){padding-right:22px}
 .R .tg{right:-19px}.L .tg{left:-19px}
@@ -106,6 +108,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{position:relative;overflow:hidden;width:100%}
 .seg+.seg{margin-top:calc(8/595*100%)}
 .seg img{position:absolute;top:0;left:calc(-8.5/595*100%);width:calc(612/595*100%);height:auto;display:block}
+.sheet.comp{border-top-style:dashed}
+.sheet .rib{position:absolute;top:2.2%;right:4%;font:600 11px/1 Inter,sans-serif;color:#fff;background:var(--h);padding:5px 9px;border-radius:999px}
 .sheet .foot{position:absolute;bottom:2%;left:0;right:0;text-align:center;font-size:11px;color:#8a96a5}
 </style>
 <div id="ov" aria-hidden="true">
@@ -138,7 +142,10 @@ D.n='';D.sh=[];prep(D,null,0,'#10223a');
 D.c.forEach(c=>c.open=true);
 const byId=Object.fromEntries(all.map(n=>[n.id,n]));
 const pathOf=n=>{const a=[];while(n){a.unshift(n);n=n.p}return a};
-const pg=n=>n.pg&&n.pg.length?(n.pg[0]===n.pg[1]?'p. '+n.pg[0]:'p. '+n.pg[0]+'–'+n.pg[1]):'';
+const rng=a=>a[0]===a[a.length-1]?''+a[0]:a[0]+'–'+a[a.length-1];
+const pg=n=>n.pg&&n.pg.length?'p. '+rng(n.pg):n.cp?'p. '+rng(n.cp):'';
+const img=p=>p>=1000?'c'+String(p-999).padStart(2,'0'):'p'+String(p+1).padStart(2,'0');
+const plab=p=>p>=1000?'complemento pág. '+(p-999):'apunte pág. '+(p+1);
 const $=id=>document.getElementById(id);
 const vp=$('vp'),world=$('world'),nodesEl=$('nodes'),edges=$('edges');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -170,12 +177,12 @@ function layout(){
 const el={};
 for(const n of all){
   const d=document.createElement('div');
-  d.className='nd '+(n.d===0?'root':n.d===1?'l1':'');
+  d.className='nd '+(n.d===0?'root':n.d===1?'l1':'')+(n.cx?' cx':'');
   d.style.setProperty('--h',n.h);
   d.dataset.id=n.id;
   if(n.d>0){d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label',n.n+' '+n.t+'. Abrir hoja del apunte')}
   d.innerHTML=n.d===0?`<span class="nn">Apunte · 13 unidades</span><b>Investigación Operativa</b>`:
-   `<span class="nn">${esc(n.n)}<i>${esc(pg(n))}</i></span><b>${esc(n.t)}</b>`+(n.c.length?`<button class="tg" aria-label="Desplegar subtemas de ${esc(n.t)}">${n.c.length}</button>`:'');
+   `<span class="nn">${esc(n.n)}${n.cx?'<em>compl.</em>':''}<i>${esc(pg(n))}</i></span><b>${esc(n.t)}</b>`+(n.c.length?`<button class="tg" aria-label="Desplegar subtemas de ${esc(n.t)}">${n.c.length}</button>`:'');
   d.style.width=W(n)+'px';d.style.height=H(n)+'px';
   nodesEl.appendChild(d);el[n.id]=d;n.px=0;n.py=0;
 }
@@ -316,11 +323,11 @@ function fill(n){
   open=n;fl.style.setProperty('--h',n.h);
   $('bt').textContent=n.n+'  '+n.t;
   const pp=pathOf(n).slice(1,-1).map(x=>x.n+' '+x.t).join(' › ');
-  $('bp').textContent=(pp?pp+' · ':'')+'apunte '+pg(n)+' · '+n.sh.length+(n.sh.length===1?' hoja':' hojas');
+  $('bp').textContent=(pp?pp+' · ':'')+[n.pg&&n.pg.length?'apunte p. '+rng(n.pg):'',n.cp?'complemento p. '+rng(n.cp):''].filter(Boolean).join(' + ')+' · '+n.sh.length+(n.sh.length===1?' hoja':' hojas');
   const sib=n.p.c,i=sib.indexOf(n);
   $('bprev').disabled=i<=0;$('bnext').disabled=i>=sib.length-1;
   const tot=n.sh.length;
-  $('sheets').innerHTML=n.sh.map((sh,k)=>`<div class="sheet">${sh.map(([p,y0,y1])=>`<div class="seg" style="padding-top:${((y1-y0)/595*100).toFixed(3)}%"><img loading="lazy" alt="Apunte, página ${p+1}" src="pages/p${String(p+1).padStart(2,'0')}.webp" style="transform:translateY(-${(y0/792*100).toFixed(3)}%)"></div>`).join('')}<div class="foot">Hoja ${k+1} de ${tot} · apunte pág. ${[...new Set(sh.map(s=>s[0]+1))].join(', ')}</div></div>`).join('');
+  $('sheets').innerHTML=n.sh.map((sh,k)=>`<div class="sheet${sh[0][0]>=1000?' comp':''}">${sh[0][0]>=1000?'<span class="rib">Complemento · apunte de I. Martinelli</span>':''}${sh.map(([p,y0,y1])=>`<div class="seg" style="padding-top:${((y1-y0)/595*100).toFixed(3)}%"><img loading="lazy" alt="${plab(p)}" src="pages/${img(p)}.webp" style="transform:translateY(-${(y0/792*100).toFixed(3)}%)"></div>`).join('')}<div class="foot">Hoja ${k+1} de ${tot} · ${[...new Set(sh.map(s=>plab(s[0])))].join(', ')}</div></div>`).join('');
   $('sheets').scrollTop=0;
   if(location.hash!=='#'+n.id)history.replaceState(null,'','#'+n.id);
 }
